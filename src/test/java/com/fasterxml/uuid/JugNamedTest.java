@@ -1,10 +1,11 @@
 package com.fasterxml.uuid;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -13,16 +14,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.core.StringContains.containsString;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
 
-@RunWith(Parameterized.class)
-public class JugNamedTest {
-    @Parameterized.Parameter
-    public UseCase useCase;
-
+class JugNamedTest {
     private PrintStream oldStrOut;
     private PrintStream oldStrErr;
 
@@ -30,8 +28,8 @@ public class JugNamedTest {
     private final ByteArrayOutputStream errContent = new ByteArrayOutputStream();
     private Jug jug_underTest;
 
-    @Before
-    public void setup() {
+    @BeforeEach
+    protected void setup() {
         jug_underTest = new Jug();oldStrOut = System.out;
         oldStrErr = System.err;
         PrintStream stubbedStream = new PrintStream(outContent);
@@ -40,14 +38,15 @@ public class JugNamedTest {
         System.setErr(stubbedErrStream);
     }
 
-    @After
-    public void cleanup() {
+    @AfterEach
+    protected void cleanup() {
         System.setOut(oldStrOut);
         System.setErr(oldStrErr);
     }
 
-    @Test
-    public void run_shouldProduceUUID() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_shouldProduceUUID(UseCase useCase) {
         // given
 
         // when
@@ -62,8 +61,9 @@ public class JugNamedTest {
                 UUID.fromString(actualUuid.substring(0, actualUuid.length() - 1)).getClass());
     }
 
-    @Test
-    public void run_givenCount3_shouldProduceUUID() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenCount3_shouldProduceUUID(UseCase useCase) {
         // given
 
         // when
@@ -80,8 +80,9 @@ public class JugNamedTest {
         }
     }
 
-    @Test
-    public void run_givenPerformance_shouldProducePerformanceInfo() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenPerformance_shouldProducePerformanceInfo(UseCase useCase) {
         // given
 
         // when
@@ -92,10 +93,11 @@ public class JugNamedTest {
         // then
         String actualOutput = outContent.toString();
 
-        assertThat(actualOutput, containsString("Performance: took"));
+        assertTrue(actualOutput.contains("Performance: took"));
     }
-    @Test
-    public void run_givenHelp_shouldProduceHelpInfo() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenHelp_shouldProduceHelpInfo(UseCase useCase) {
         // given
 
         // when
@@ -106,11 +108,12 @@ public class JugNamedTest {
         // then
         String actualOutput = errContent.toString();
 
-        assertThat(actualOutput, containsString("Usage: java"));
+        assertTrue(actualOutput.contains("Usage: java"));
     }
 
-    @Test
-    public void run_givenVerbose_shouldProduceExtraInfo() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenVerbose_shouldProduceExtraInfo(UseCase useCase) {
         // given
 
         // when
@@ -121,11 +124,12 @@ public class JugNamedTest {
         // then
         String actualOutput = outContent.toString();
 
-        assertThat(actualOutput, containsString("Done."));
+        assertTrue(actualOutput.contains("Done."));
     }
 
-    @Test
-    public void run_givenVerboseAndPerformance_shouldProduceExtraInfo() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenVerboseAndPerformance_shouldProduceExtraInfo(UseCase useCase) {
         // given
 
         // when
@@ -137,15 +141,14 @@ public class JugNamedTest {
         // then
         String actualOutput = outContent.toString();
 
-        assertThat(actualOutput, containsString("Done."));
-        assertThat(actualOutput, containsString("Performance: took"));
+        assertTrue(actualOutput.contains("Done."));
+        assertTrue(actualOutput.contains("Performance: took"));
     }
 
-    @Parameterized.Parameters(name = "{index} -> {0}")
-    public static List<UseCase> useCases() {
-        return Arrays.asList(
-                new UseCase("n", "-n", "world", "-s", "url"),
-                new UseCase("n", "-n", "world", "-s", "dns")
+    static Stream<Arguments> useCases() {
+        return Stream.of(
+                Arguments.of(new UseCase("n", "-n", "world", "-s", "url")),
+                Arguments.of(new UseCase("n", "-n", "world", "-s", "dns"))
             );
     }
 
@@ -153,7 +156,7 @@ public class JugNamedTest {
         private final String type;
         private String[] options = new String[]{};
 
-        public UseCase(String type, String...options) {
+        UseCase(String type, String...options) {
             this.type = type;
             if (options != null) {
                 this.options = options;
