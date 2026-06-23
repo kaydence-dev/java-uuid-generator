@@ -1,10 +1,12 @@
 package com.fasterxml.uuid;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.Arguments;
+import java.util.stream.Stream;
+
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -13,12 +15,9 @@ import java.util.*;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.StringContains.containsString;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-@RunWith(Parameterized.class)
-public class JugNoArgsTest {
-    @Parameterized.Parameter
-    public String useCase;
+class JugNoArgsTest {
 
     private PrintStream oldStrOut;
     private PrintStream oldStrErr;
@@ -27,8 +26,8 @@ public class JugNoArgsTest {
     private final ByteArrayOutputStream errContent = new ByteArrayOutputStream();
     private Jug jug_underTest;
 
-    @Before
-    public void setup() {
+    @BeforeEach
+    protected void setup() {
         jug_underTest = new Jug();
         oldStrOut = System.out;
         oldStrErr = System.err;
@@ -38,14 +37,15 @@ public class JugNoArgsTest {
         System.setErr(stubbedErrStream);
     }
 
-    @After
-    public void cleanup() {
+    @AfterEach
+    protected void cleanup() {
         System.setOut(oldStrOut);
         System.setErr(oldStrErr);
     }
 
-    @Test
-    public void run_givenNoOptions_shouldProduceUUID() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenNoOptions_shouldProduceUUID(String useCase) {
         // given
 
         // when
@@ -59,8 +59,9 @@ public class JugNoArgsTest {
                 UUID.fromString(actualUuid.substring(0, actualUuid.length() - 1)).getClass());
     }
 
-    @Test
-    public void run_givenCount1_shouldProduceUUID() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenCount1_shouldProduceUUID(String useCase) {
         // given
 
         // when
@@ -76,8 +77,9 @@ public class JugNoArgsTest {
                 UUID.fromString(actualUuid.substring(0, actualUuid.length() - 1)).getClass());
     }
 
-    @Test
-    public void run_givenCount2_shouldProduce2UUIDs() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenCount2_shouldProduce2UUIDs(String useCase) {
         // given
 
         // when
@@ -95,8 +97,9 @@ public class JugNoArgsTest {
         }
     }
 
-    @Test
-    public void run_givenEthernet_shouldProduceUUID() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenEthernet_shouldProduceUUID(String useCase) {
         // given
 
         // when
@@ -112,8 +115,9 @@ public class JugNoArgsTest {
                 UUID.fromString(actualUuid.substring(0, actualUuid.length() - 1)).getClass());
     }
 
-    @Test
-    public void run_givenName_shouldProduceUUID() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenName_shouldProduceUUID(String useCase) {
         // given
 
         // when
@@ -129,8 +133,9 @@ public class JugNoArgsTest {
                 UUID.fromString(actualUuid.substring(0, actualUuid.length() - 1)).getClass());
     }
 
-    @Test
-    public void run_givenDnsNameSpace_shouldProduceUUID() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenDnsNameSpace_shouldProduceUUID(String useCase) {
         // given
 
         // when
@@ -146,8 +151,9 @@ public class JugNoArgsTest {
                 UUID.fromString(actualUuid.substring(0, actualUuid.length() - 1)).getClass());
     }
 
-    @Test
-    public void run_givenUrlNameSpace_shouldProduceUUID() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenUrlNameSpace_shouldProduceUUID(String useCase) {
         // given
 
         // when
@@ -163,8 +169,9 @@ public class JugNoArgsTest {
                 UUID.fromString(actualUuid.substring(0, actualUuid.length() - 1)).getClass());
     }
 
-    @Test
-    public void run_givenPerformance_shouldProducePerformanceInfo() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenPerformance_shouldProducePerformanceInfo(String useCase) {
         // given
 
         // when
@@ -177,8 +184,9 @@ public class JugNoArgsTest {
         assertThat(actualOutput, containsString("Performance: took"));
     }
 
-    @Test
-    public void run_givenHelp_shouldProduceHelpInfo() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenHelp_shouldProduceHelpInfo(String useCase) {
         // given
 
         // when
@@ -191,8 +199,9 @@ public class JugNoArgsTest {
         assertThat(actualOutput, containsString("Usage: java"));
     }
 
-    @Test
-    public void run_givenVerbose_shouldProduceExtraInfo() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    protected void run_givenVerbose_shouldProduceExtraInfo(String useCase) {
         // given
 
         // when
@@ -205,14 +214,13 @@ public class JugNoArgsTest {
         assertThat(actualOutput, containsString("Done."));
     }
 
-    @Parameterized.Parameters(name = "{index} -> type: {0}")
-    public static List<String> useCases() {
-        return Arrays.asList(
-                "t",
-                "o",
-                "r",
-                "e",
-                "m"
+    static Stream<Arguments> useCases() {
+        return Stream.of(
+                Arguments.of("t"),
+                Arguments.of("o"),
+                Arguments.of("r"),
+                Arguments.of("e"),
+                Arguments.of("m")
                 );
     }
 }

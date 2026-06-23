@@ -25,3 +25,6 @@ syntax: glob
 *.lck
 
 *~
+
+# graphify knowledge graph (kaydence tooling)
+graphify-out/
