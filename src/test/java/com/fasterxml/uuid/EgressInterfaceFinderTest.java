@@ -2,76 +2,71 @@ package com.fasterxml.uuid;
 
 import com.fasterxml.uuid.EgressInterfaceFinder.EgressResolutionException;
 import com.fasterxml.uuid.EgressInterfaceFinder.Finder;
-import junit.framework.TestCase;
 
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.NetworkInterface;
 import java.net.UnknownHostException;
 
-import static com.fasterxml.uuid.EgressInterfaceFinder.DEFAULT_TIMEOUT_MILLIS;
+import org.junit.jupiter.api.Test;
 
-public class EgressInterfaceFinderTest extends TestCase {
+import static com.fasterxml.uuid.EgressInterfaceFinder.DEFAULT_TIMEOUT_MILLIS;
+import static org.junit.jupiter.api.Assertions.*;
+
+class EgressInterfaceFinderTest {
 
     private final EgressInterfaceFinder finder = new EgressInterfaceFinder();
 
-    public void testUnspecifiedIPv4LocalAddress() throws UnknownHostException {
-        EgressResolutionException ex = null;
-        try {
+    @Test
+    void testUnspecifiedIPv4LocalAddress() throws UnknownHostException {
+        EgressResolutionException ex = assertThrows(EgressResolutionException.class, () -> {
             finder.fromLocalAddress(InetAddress.getByName("0.0.0.0"));
-        } catch (EgressResolutionException e) {
-            ex = e;
-        }
-        assertNotNull("EgressResolutionException was not thrown", ex);
+        });
         String message = ex.getMessage();
-        assertTrue(String.format(
+        assertTrue(message.startsWith("local address"),
+                String.format(
                         "message [%s] does not begin with \"local address\"",
-                        message),
-                message.startsWith("local address"));
+                        message));
         assertEquals(1, ex.getMessages().size());
     }
 
-    public void testUnspecifiedIPv6LocalAddress() throws Exception {
-        EgressResolutionException ex = null;
-        try {
+    @Test
+    void testUnspecifiedIPv6LocalAddress() throws Exception {
+        EgressResolutionException ex = assertThrows(EgressResolutionException.class, () -> {
             finder.fromLocalAddress(InetAddress.getByName("::"));
-        } catch (EgressResolutionException e) {
-            ex = e;
-        }
-        assertNotNull("EgressResolutionException was not thrown", ex);
+        });
         String message = ex.getMessage();
-        assertTrue(String.format(
+        assertTrue(message.startsWith("local address"),
+                String.format(
                         "message [%s] does not begin with \"local address\"",
-                        message),
-                message.startsWith("local address"));
+                        message));
         assertEquals(1, ex.getMessages().size());
     }
 
-    public void testFromLocalAddress() throws Exception {
+    @Test
+    void testFromLocalAddress() throws Exception {
         NetworkInterface anInterface =
                 NetworkInterface.getNetworkInterfaces().nextElement();
         InetAddress anAddress = anInterface.getInetAddresses().nextElement();
         assertEquals(anInterface, finder.fromLocalAddress(anAddress));
     }
 
-    public void testFromIncorrectLocalAddress() throws Exception {
-        EgressResolutionException ex = null;
-        try {
+    @Test
+    void testFromIncorrectLocalAddress() throws Exception {
+        EgressResolutionException ex = assertThrows(EgressResolutionException.class, () -> {
             String name = EgressInterfaceFinder.randomRootServerName();
             finder.fromLocalAddress(InetAddress.getByName(name));
-        } catch (EgressResolutionException e) {
-            ex = e;
-        }
-        assertNotNull("EgressResolutionException was not thrown", ex);
+        });
         String message = ex.getMessage();
-        assertTrue(String.format(
+        assertTrue(message.startsWith("no interface found"),
+                String.format(
                         "message [%s] does not begin with \"no interface found\"",
-                        message),
-                message.startsWith("no interface found"));
+                        message));
         assertEquals(1, ex.getMessages().size());
     }
 
-    public void testFromRemoteDatagramSocketConnection() throws Exception {
+    @Test
+    void testFromRemoteDatagramSocketConnection() throws Exception {
         if (!System.getProperty("os.name").startsWith("Mac")) {
             String name = EgressInterfaceFinder.randomRootServerName();
             InetSocketAddress address = new InetSocketAddress(name, 53);
@@ -79,24 +74,27 @@ public class EgressInterfaceFinderTest extends TestCase {
         }
     }
 
-    public void testFromRemoteSocketConnection() throws Exception {
+    @Test
+    void testFromRemoteSocketConnection() throws Exception {
         String name = EgressInterfaceFinder.randomRootServerName();
         InetSocketAddress address = new InetSocketAddress(name, 53);
         finder.fromRemoteSocketConnection(DEFAULT_TIMEOUT_MILLIS, address);
     }
 
-    public void testFromRemoteConnection() throws Exception {
+    @Test
+    void testFromRemoteConnection() throws Exception {
         String name = EgressInterfaceFinder.randomRootServerName();
         InetSocketAddress address = new InetSocketAddress(name, 53);
         finder.fromRemoteConnection(DEFAULT_TIMEOUT_MILLIS, address);
     }
 
-    public void testFromRootNameServerConnection() throws Exception {
+    @Test
+    void testFromRootNameServerConnection() throws Exception {
         finder.fromRootNameserverConnection(DEFAULT_TIMEOUT_MILLIS);
     }
 
-    public void testAggregateExceptions() {
-        EgressResolutionException ex = null;
+    @Test
+    void testAggregateExceptions() {
         final int[] counter = {0};
         Finder aFinder = new Finder() {
             @Override
@@ -107,16 +105,14 @@ public class EgressInterfaceFinderTest extends TestCase {
                         new Exception("test exception"));
             }
         };
-        try {
+        EgressResolutionException ex = assertThrows(EgressResolutionException.class, () -> {
             finder.fromAggregate(new Finder[] { aFinder, aFinder, aFinder});
-        } catch (EgressResolutionException e) {
-            ex = e;
-        }
-        assertNotNull("EgressResolutionException was not thrown", ex);
+        });
         assertEquals(9, ex.getMessages().size());
     }
 
-    public void testDefaultMechanisms() throws Exception {
+    @Test
+    void testDefaultMechanisms() throws Exception {
         try {
             finder.egressInterface();
         } catch (EgressResolutionException e) {
