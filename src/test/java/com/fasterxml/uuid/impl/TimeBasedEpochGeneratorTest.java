@@ -6,15 +6,18 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 import com.fasterxml.uuid.UUIDClock;
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
-import junit.framework.TestCase;
+
 
 /**
  * @since 5.2
  */
-public class TimeBasedEpochGeneratorTest extends TestCase
+class TimeBasedEpochGeneratorTest
 {
-    public void testFormat() {
+    @Test
+    void testFormat() {
         BigInteger minEntropy = BigInteger.ZERO;
         long minTimestamp = 0;
         TimeBasedEpochGenerator generatorEmpty = new TimeBasedEpochGenerator(staticEntropy(minEntropy), staticClock(minTimestamp));
@@ -34,7 +37,8 @@ public class TimeBasedEpochGeneratorTest extends TestCase
         assertEquals(BigInteger.ONE.shiftLeft(73).subtract(BigInteger.ONE), getEntropy(uuidFull));
     }
 
-    public void testIncrement() {
+    @Test
+    void testIncrement() {
         TimeBasedEpochGenerator generator = new TimeBasedEpochGenerator(staticEntropy(BigInteger.ZERO), staticClock(0));
         assertEquals(BigInteger.valueOf(0), getEntropy(generator.generate()));
         assertEquals(BigInteger.valueOf(1), getEntropy(generator.generate()));
@@ -42,13 +46,15 @@ public class TimeBasedEpochGeneratorTest extends TestCase
         assertEquals(BigInteger.valueOf(3), getEntropy(generator.generate()));
     }
 
-    public void testCarryOnce() {
+    @Test
+    void testCarryOnce() {
         TimeBasedEpochGenerator generator = new TimeBasedEpochGenerator(staticEntropy(BigInteger.valueOf(0xFF)), staticClock(0));
         assertEquals(BigInteger.valueOf(0xFF), getEntropy(generator.generate()));
         assertEquals(BigInteger.valueOf(0x100), getEntropy(generator.generate()));
     }
 
-    public void testCarryAll() {
+    @Test
+    void testCarryAll() {
         BigInteger largeEntropy = BigInteger.ONE.shiftLeft(73).subtract(BigInteger.ONE);
         TimeBasedEpochGenerator generator = new TimeBasedEpochGenerator(staticEntropy(largeEntropy), staticClock(0));
         assertEquals(largeEntropy, getEntropy(generator.generate()));

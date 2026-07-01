@@ -1,8 +1,8 @@
 package com.fasterxml.uuid.ext;
 
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.TemporaryFolder;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -13,27 +13,23 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static com.fasterxml.uuid.ext.LockedFile.READ_ERROR;
-import static org.junit.Assert.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-public class LockedFileTest
+class LockedFileTest
 {
-    @Rule
-    public TemporaryFolder temporaryFolder = new TemporaryFolder();
+    @TempDir
+    File temporaryFolder;
 
     @Test
-    public void constructor_givenNull_shouldThrowNullPointerException() throws IOException {
-        try {
-            new LockedFile(null);
-            fail("This should have thrown a null pointer exception");
-        } catch (NullPointerException nullPointerException) {
-            ; // good
-        }
+    void constructor_givenNull_shouldThrowNullPointerException() throws IOException {
+        NullPointerException nullPointerException = assertThrows(NullPointerException.class, () -> new LockedFile(null), "This should have thrown a null pointer exception");
+        // good
     }
 
     @Test
-    public void constructor_givenEmptyFile_shouldLeaveFileAsIs() throws IOException {
+    void constructor_givenEmptyFile_shouldLeaveFileAsIs() throws IOException {
         // given
-        File emptyFile = temporaryFolder.newFile();
+        File emptyFile = File.createTempFile("test", ".tmp", temporaryFolder);
 
         // when
         new LockedFile(emptyFile);
@@ -45,9 +41,9 @@ public class LockedFileTest
     }
 
     @Test
-    public void constructor_givenNonExistentFile_shouldCreateANewFile() throws IOException {
+    void constructor_givenNonExistentFile_shouldCreateANewFile() throws IOException {
         // given
-        File blankFile = temporaryFolder.newFile();
+        File blankFile = File.createTempFile("test", ".tmp", temporaryFolder);
         File nonExistentFile = new File(blankFile + ".nonexistent");
 
         if (Files.exists(nonExistentFile.toPath())) {
@@ -64,27 +60,24 @@ public class LockedFileTest
     }
 
     @Test
-    public void constructor_canOnlyTakeAFile_shouldThrowFileNotFoundException() throws IOException {
+    void constructor_canOnlyTakeAFile_shouldThrowFileNotFoundException() throws IOException {
         // given
-        File blankFolder = temporaryFolder.newFolder();
+        File blankFolder = new File(temporaryFolder, "subfolder");
+        blankFolder.mkdirs();
 
         // when
-        try {
-            new LockedFile(blankFolder);
-            fail("This should not succeed");
-        } catch (FileNotFoundException fileNotFoundException) {
-            // then
-            assertEquals(
+        FileNotFoundException fileNotFoundException = assertThrows(FileNotFoundException.class, () -> new LockedFile(blankFolder), "This should not succeed");
+        // then
+        assertEquals(
                     String.format("%s (Is a directory)", blankFolder.getPath()),
                     fileNotFoundException.getMessage()
             );
-        }
     }
 
     @Test
-    public void readStamp_givenEmptyFile_shouldReturnREADERROR() throws IOException {
+    void readStamp_givenEmptyFile_shouldReturnREADERROR() throws IOException {
         // given
-        File emptyFile = temporaryFolder.newFile();
+        File emptyFile = File.createTempFile("test", ".tmp", temporaryFolder);
 
         // when
         LockedFile lockedFile = new LockedFile(emptyFile);
@@ -95,9 +88,9 @@ public class LockedFileTest
     }
 
     @Test
-    public void readStamp_givenGibberishFile_shouldReturnREADERROR() throws IOException {
+    void readStamp_givenGibberishFile_shouldReturnREADERROR() throws IOException {
         // given
-        File gibberishFile = temporaryFolder.newFile();
+        File gibberishFile = File.createTempFile("test", ".tmp", temporaryFolder);
         try(FileWriter fileWriter = new FileWriter(gibberishFile)) {
             fileWriter.write(UUID.randomUUID().toString().substring(0, 22));
             fileWriter.flush();
@@ -114,9 +107,9 @@ public class LockedFileTest
     }
 
     @Test
-    public void readStamp_givenTimestampedFile_shouldReturnValueInside() throws IOException {
+    void readStamp_givenTimestampedFile_shouldReturnValueInside() throws IOException {
         // given
-        File timeStampedFile = temporaryFolder.newFile();
+        File timeStampedFile = File.createTempFile("test", ".tmp", temporaryFolder);
         try(FileWriter fileWriter = new FileWriter(timeStampedFile)) {
             // we are faking the timestamp format
             fileWriter.write("[0x0000000000000001]");
@@ -134,9 +127,9 @@ public class LockedFileTest
 
     // test for overflows
     @Test
-    public void readStamp_givenOverflowedDigitFile_shouldReturnREADERROR() throws IOException {
+    void readStamp_givenOverflowedDigitFile_shouldReturnREADERROR() throws IOException {
         // given
-        File timeStampedFile = temporaryFolder.newFile();
+        File timeStampedFile = File.createTempFile("test", ".tmp", temporaryFolder);
         try(FileWriter fileWriter = new FileWriter(timeStampedFile)) {
             // we are faking an overflowed timestamp
             fileWriter.write("[0x10000000000000000]");
@@ -152,9 +145,9 @@ public class LockedFileTest
     }
 
     @Test
-    public void readStamp_givenMaxLongFile_shouldReturnLargeTimestamp() throws IOException {
+    void readStamp_givenMaxLongFile_shouldReturnLargeTimestamp() throws IOException {
         // given
-        File timeStampedFile = temporaryFolder.newFile();
+        File timeStampedFile = File.createTempFile("test", ".tmp", temporaryFolder);
         try(FileWriter fileWriter = new FileWriter(timeStampedFile)) {
             // we are faking an overflowed timestamp
             fileWriter.write("[0x7fffffffffffffff]");
@@ -170,30 +163,26 @@ public class LockedFileTest
     }
 
     @Test
-    public void writeStamp_givenNegativeTimestamps_shouldThrowIOException() throws IOException {
+    void writeStamp_givenNegativeTimestamps_shouldThrowIOException() throws IOException {
         // given
-        File timeStampedFile = temporaryFolder.newFile();
+        File timeStampedFile = File.createTempFile("test", ".tmp", temporaryFolder);
 
         // when
         LockedFile lockedFile = new LockedFile(timeStampedFile);
-        try {
-            lockedFile.writeStamp(Long.MIN_VALUE);
-            fail("This should throw an exception");
-        } catch (IOException ioException) {
-            // then
-            assertTrue(ioException.getMessage().contains("trying to overwrite existing value"));
-            assertTrue(ioException.getMessage().contains("with an earlier timestamp"));
-        }
+        IOException ioException = assertThrows(IOException.class, () -> lockedFile.writeStamp(Long.MIN_VALUE), "This should throw an exception");
+        // then
+        assertTrue(ioException.getMessage().contains("trying to overwrite existing value"));
+        assertTrue(ioException.getMessage().contains("with an earlier timestamp"));
     }
 
     @Test
-    public void writeStamp_givenTimestampedFile_withLowerValue_shouldOverrideValue() throws IOException {
+    void writeStamp_givenTimestampedFile_withLowerValue_shouldOverrideValue() throws IOException {
         // given
         String inputValue = "[0x0000000000000000]";
         long numericInputValue = 0L;
         long newTimestamp = ThreadLocalRandom.current().nextLong(Long.MAX_VALUE);
 
-        File timeStampedFile = temporaryFolder.newFile();
+        File timeStampedFile = File.createTempFile("test", ".tmp", temporaryFolder);
         try(FileWriter fileWriter = new FileWriter(timeStampedFile)) {
             fileWriter.write(inputValue);
             fileWriter.flush();
@@ -211,12 +200,12 @@ public class LockedFileTest
     }
 
     @Test
-    public void writeStamp_givenNewerTimestampedFile_writeNegativeTimestamp_shouldThrowException() throws IOException {
+    void writeStamp_givenNewerTimestampedFile_writeNegativeTimestamp_shouldThrowException() throws IOException {
         // given
         String inputValue = "[0x7fffffffffffffff]";
         long newTimestamp = Long.MIN_VALUE;
 
-        File timeStampedFile = temporaryFolder.newFile();
+        File timeStampedFile = File.createTempFile("test", ".tmp", temporaryFolder);
         try(FileWriter fileWriter = new FileWriter(timeStampedFile)) {
             fileWriter.write(inputValue);
             fileWriter.flush();
@@ -225,24 +214,20 @@ public class LockedFileTest
         // when
         LockedFile lockedFile = new LockedFile(timeStampedFile);
 
-        try {
-            lockedFile.writeStamp(newTimestamp);
-            fail("This should throw an exception");
-        } catch (IOException ioException) {
-            // then
-            assertTrue(ioException.getMessage().contains("trying to overwrite existing value"));
-            assertTrue(ioException.getMessage().contains("with an earlier timestamp"));
-        }
+        IOException ioException = assertThrows(IOException.class, () -> lockedFile.writeStamp(newTimestamp), "This should throw an exception");
+        // then
+        assertTrue(ioException.getMessage().contains("trying to overwrite existing value"));
+        assertTrue(ioException.getMessage().contains("with an earlier timestamp"));
     }
 
     @Test
-    public void writeStamp_givenTimestampedFile_writeSameTimestamp_shouldLeaveFileAlone() throws IOException {
+    void writeStamp_givenTimestampedFile_writeSameTimestamp_shouldLeaveFileAlone() throws IOException {
         // given
         String inputValue = "[0x7fffffffffffffff]";
         long numericInputValue = Long.MAX_VALUE;
         long newTimestamp = Long.MAX_VALUE;
 
-        File timeStampedFile = temporaryFolder.newFile();
+        File timeStampedFile = File.createTempFile("test", ".tmp", temporaryFolder);
         try(FileWriter fileWriter = new FileWriter(timeStampedFile)) {
             fileWriter.write(inputValue);
             fileWriter.flush();

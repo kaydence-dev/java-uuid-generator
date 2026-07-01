@@ -1,12 +1,15 @@
 package com.fasterxml.uuid;
 
 import java.util.UUID;
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
-import junit.framework.TestCase;
 
-public class SimpleGenerationTest extends TestCase
+
+class SimpleGenerationTest
 {
-    public void testIssue5() throws Exception
+    @Test
+    void testIssue5() throws Exception
     {
         UUID uuid = Generators.randomBasedGenerator().generate();
         assertNotNull(uuid);
