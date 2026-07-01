@@ -74,11 +74,25 @@ JUG supports 3 original official UUID generation methods as well as later additi
         <scope>runtime</scope>
         <optional>true</optional>
     </dependency>
-    <!-- For testing, JUnit is needed -->
+    <!-- For testing, JUnit 5 is needed -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.10.2</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- JUnit vintage engine to run JUnit 3/4 tests on JUnit 5 platform -->
+    <dependency>
+      <groupId>org.junit.vintage</groupId>
+      <artifactId>junit-vintage-engine</artifactId>
+      <version>5.10.2</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- Keep junit:junit for JUnit 3 TestCase compatibility -->
     <dependency>
       <groupId>junit</groupId>
       <artifactId>junit</artifactId>
-      <version>${version.junit}</version>
+      <version>4.13.2</version>
       <scope>test</scope>
     </dependency>
   </dependencies>
