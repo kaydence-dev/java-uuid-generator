@@ -1,10 +1,9 @@
 package com.fasterxml.uuid;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.junit.runners.Parameterized;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
@@ -16,13 +15,9 @@ import java.util.UUID;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.StringContains.containsString;
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-@RunWith(Parameterized.class)
 public class JugNamedTest {
-    @Parameterized.Parameter
-    public UseCase useCase;
-
     private PrintStream oldStrOut;
     private PrintStream oldStrErr;
 
@@ -30,7 +25,7 @@ public class JugNamedTest {
     private final ByteArrayOutputStream errContent = new ByteArrayOutputStream();
     private Jug jug_underTest;
 
-    @Before
+    @BeforeEach
     public void setup() {
         jug_underTest = new Jug();oldStrOut = System.out;
         oldStrErr = System.err;
@@ -40,14 +35,15 @@ public class JugNamedTest {
         System.setErr(stubbedErrStream);
     }
 
-    @After
+    @AfterEach
     public void cleanup() {
         System.setOut(oldStrOut);
         System.setErr(oldStrErr);
     }
 
-    @Test
-    public void run_shouldProduceUUID() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    public void run_shouldProduceUUID(UseCase useCase) {
         // given
 
         // when
@@ -56,14 +52,15 @@ public class JugNamedTest {
 
         // then - if it is a UUID then we should be able to parse it back out
         String actualUuid = outContent.toString();
-        assertEquals('\n', actualUuid.charAt(actualUuid.length() - 1));
+        assertEquals(actualUuid.charAt(actualUuid.length() - 1), '\n');
 
         assertEquals(UUID.class,
                 UUID.fromString(actualUuid.substring(0, actualUuid.length() - 1)).getClass());
     }
 
-    @Test
-    public void run_givenCount3_shouldProduceUUID() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    public void run_givenCount3_shouldProduceUUID(UseCase useCase) {
         // given
 
         // when
@@ -80,8 +77,9 @@ public class JugNamedTest {
         }
     }
 
-    @Test
-    public void run_givenPerformance_shouldProducePerformanceInfo() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    public void run_givenPerformance_shouldProducePerformanceInfo(UseCase useCase) {
         // given
 
         // when
@@ -94,8 +92,9 @@ public class JugNamedTest {
 
         assertThat(actualOutput, containsString("Performance: took"));
     }
-    @Test
-    public void run_givenHelp_shouldProduceHelpInfo() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    public void run_givenHelp_shouldProduceHelpInfo(UseCase useCase) {
         // given
 
         // when
@@ -109,8 +108,9 @@ public class JugNamedTest {
         assertThat(actualOutput, containsString("Usage: java"));
     }
 
-    @Test
-    public void run_givenVerbose_shouldProduceExtraInfo() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    public void run_givenVerbose_shouldProduceExtraInfo(UseCase useCase) {
         // given
 
         // when
@@ -124,8 +124,9 @@ public class JugNamedTest {
         assertThat(actualOutput, containsString("Done."));
     }
 
-    @Test
-    public void run_givenVerboseAndPerformance_shouldProduceExtraInfo() {
+    @ParameterizedTest
+    @MethodSource("useCases")
+    public void run_givenVerboseAndPerformance_shouldProduceExtraInfo(UseCase useCase) {
         // given
 
         // when
@@ -141,7 +142,6 @@ public class JugNamedTest {
         assertThat(actualOutput, containsString("Performance: took"));
     }
 
-    @Parameterized.Parameters(name = "{index} -> {0}")
     public static List<UseCase> useCases() {
         return Arrays.asList(
                 new UseCase("n", "-n", "world", "-s", "url"),
