@@ -17,16 +17,15 @@
 
 package com.fasterxml.uuid;
 
-import static org.junit.Assert.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import java.nio.ByteBuffer;
 import java.security.MessageDigest;
 import java.util.*;
 
-import junit.framework.Test;
-import junit.framework.TestCase;
-import junit.framework.TestSuite;
-import junit.textui.TestRunner;
+
+
+
 
 import com.fasterxml.uuid.impl.UUIDUtil;
 import com.fasterxml.uuid.impl.NameBasedGenerator;
@@ -35,6 +34,8 @@ import com.fasterxml.uuid.impl.TimeBasedEpochGenerator;
 import com.fasterxml.uuid.impl.TimeBasedEpochRandomGenerator;
 import com.fasterxml.uuid.impl.TimeBasedReorderedGenerator;
 import com.fasterxml.uuid.impl.TimeBasedGenerator;
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 /**
  * JUnit Test class for the com.fasterxml.uuid.UUIDGenerator class.
@@ -42,35 +43,19 @@ import com.fasterxml.uuid.impl.TimeBasedGenerator;
  * @author Eric Bie
  * @author Tatu Saloranta
  */
-public class UUIDGeneratorTest extends TestCase
+class UUIDGeneratorTest
 {
     // size of the arrays to create for tests using arrays of values
     // 19-Jun-2022, tatu: Reduce from 10000 since that seems to sometimes
     //    trigger timing overflow wrt sanity checks (sanity checks being
     //    simplistic; not exposing an actual issue)
     private static final int SIZE_OF_TEST_ARRAY = 9000;
-    
-    public UUIDGeneratorTest(java.lang.String testName)
-    {
-        super(testName);
-    }
-    
-    public static Test suite()
-    {
-        TestSuite suite = new TestSuite(UUIDGeneratorTest.class);
-        return suite;
-    }
-    
-    public static void main(String[] args)
-    {
-        TestRunner.run(suite());
-    }
-    
     /**
      * Test of getDummyAddress method,
      * of class com.fasterxml.uuid.UUIDGenerator.
      */
-    public void testGetDummyAddress()
+    @Test
+    void testGetDummyAddress()
     {
         // this test will attempt to check for reasonable behavior of the
         // getDummyAddress method
@@ -95,17 +80,14 @@ public class UUIDGeneratorTest extends TestCase
         {
             byte[] ethernet_address = ethernet_address_array[i].asByteArray();
             // check that none of the EthernetAddresses are null
-            assertFalse("dummy EthernetAddress was null",
-                    Arrays.equals(null_ethernet_address.asByteArray(),
-                                ethernet_address));
+            assertFalse(Arrays.equals(null_ethernet_address.asByteArray(),
+                                ethernet_address), "dummy EthernetAddress was null");
             
             // check that the "broadcast" bit is set in the created address
             /* 08-Feb-2004, TSa: Fixed as per fix to actual code; apparently
              *   broadcast bit is LSB, not MSB.
              */
-            assertEquals("dummy EthernetAddress was not broadcast",
-                    0x01,
-                    (ethernet_address[0] & 0x01));
+            assertEquals(0x01, (ethernet_address[0] & 0x01), "dummy EthernetAddress was not broadcast");
         }
     }
     
@@ -113,7 +95,8 @@ public class UUIDGeneratorTest extends TestCase
      * Test of generateRandomBasedUUID method,
      * of class com.fasterxml.uuid.UUIDGenerator.
      */
-    public void testGenerateRandomBasedUUID()
+    @Test
+    void testGenerateRandomBasedUUID()
     {
         // this test will attempt to check for reasonable behavior of the
         // generateRandomBasedUUID method
@@ -148,7 +131,8 @@ public class UUIDGeneratorTest extends TestCase
      * Test of generateTimeBasedUUID() method,
      * of class com.fasterxml.uuid.UUIDGenerator.
      */
-    public void testGenerateTimeBasedUUID()
+    @Test
+    void testGenerateTimeBasedUUID()
     {
         // this test will attempt to check for reasonable behavior of the
         // generateTimeBasedUUID method
@@ -196,7 +180,8 @@ public class UUIDGeneratorTest extends TestCase
      * Test of generateTimeBasedUUID(EthernetAddress) method,
      * of class com.fasterxml.uuid.UUIDGenerator.
      */
-    public void testGenerateTimeBasedUUIDWithEthernetAddress()
+    @Test
+    void testGenerateTimeBasedUUIDWithEthernetAddress()
     {
         // this test will attempt to check for reasonable behavior of the
         // generateTimeBasedUUID(EthernetAddress) method
@@ -245,7 +230,8 @@ public class UUIDGeneratorTest extends TestCase
         checkUUIDArrayForCorrectEthernetAddress(uuid_array, ethernet_address);
     }
 
-    public void testV7value() 
+    @Test
+    void testV7value() 
     {
         // Test vector from spec
         UUID testValue = UUID.fromString("017F22E2-79B0-7CC3-98C4-DC0C0C07398F");
@@ -256,7 +242,8 @@ public class UUIDGeneratorTest extends TestCase
      * Test of generateTimeBasedEpochUUID() method,
      * of class com.fasterxml.uuid.UUIDGenerator.
      */
-    public void testGenerateTimeBasedEpochUUID() throws Exception
+    @Test
+    void testGenerateTimeBasedEpochUUID() throws Exception
     {
         // this test will attempt to check for reasonable behavior of the
         // generateTimeBasedUUID method
@@ -308,7 +295,8 @@ public class UUIDGeneratorTest extends TestCase
      * Test of generateTimeBasedEpochUUID() method with UUIDClock instance,
      * of class com.fasterxml.uuid.UUIDGenerator.
      */
-    public void testGenerateTimeBasedEpochUUIDWithUUIDClock() throws Exception
+    @Test
+    void testGenerateTimeBasedEpochUUIDWithUUIDClock() throws Exception
     {
         // this test will attempt to check for reasonable behavior of the
         // generateTimeBasedUUID method
@@ -360,7 +348,8 @@ public class UUIDGeneratorTest extends TestCase
      * Test of generateTimeBasedEpochRandomUUID() method,
      * of class com.fasterxml.uuid.UUIDGenerator.
      */
-    public void testGenerateTimeBasedEpochRandomUUID() throws Exception
+    @Test
+    void testGenerateTimeBasedEpochRandomUUID() throws Exception
     {
         // this test will attempt to check for reasonable behavior of the
         // generateTimeBasedRandomUUID method
@@ -412,7 +401,8 @@ public class UUIDGeneratorTest extends TestCase
      * Test of generateTimeBasedEpochRandomUUID() method with UUIDClock instance,
      * of class com.fasterxml.uuid.UUIDGenerator.
      */
-    public void testGenerateTimeBasedEpochRandomUUIDWithUUIDClock() throws Exception
+    @Test
+    void testGenerateTimeBasedEpochRandomUUIDWithUUIDClock() throws Exception
     {
         // this test will attempt to check for reasonable behavior of the
         // generateTimeBasedRandomUUID method
@@ -461,7 +451,8 @@ public class UUIDGeneratorTest extends TestCase
     }
 
     // [#70]: allow use of custom UUIDClock
-    public void testGenerateTimeBasedEpochUUIDWithFixedClock() throws Exception
+    @Test
+    void testGenerateTimeBasedEpochUUIDWithFixedClock() throws Exception
     {
         final UUIDClock fixedClock = new UUIDClock() {
             @Override
@@ -496,7 +487,8 @@ public class UUIDGeneratorTest extends TestCase
      * Test of generateNameBasedUUID(UUID, String)
      * method, of class com.fasterxml.uuid.UUIDGenerator.
      */
-    public void testGenerateNameBasedUUIDNameSpaceAndName()
+    @Test
+    void testGenerateNameBasedUUIDNameSpaceAndName()
     {
         // this test will attempt to check for reasonable behavior of the
         // generateNameBasedUUID method
@@ -566,15 +558,15 @@ public class UUIDGeneratorTest extends TestCase
         checkUUIDArrayForUniqueness(uuid_array2);
         
         // check that both arrays are equal to one another
-        assertTrue("expected both arrays to be equal, they were not!",
-            Arrays.equals(uuid_array, uuid_array2));
+        assertTrue(Arrays.equals(uuid_array, uuid_array2), "expected both arrays to be equal, they were not!");
     }
     
     /**
      * Test of generateNameBasedUUID(UUID, String, MessageDigest)
      * method, of class com.fasterxml.uuid.UUIDGenerator.
      */
-    public void testGenerateNameBasedUUIDNameSpaceNameAndMessageDigest()
+    @Test
+    void testGenerateNameBasedUUIDNameSpaceNameAndMessageDigest()
     {
         MessageDigest MESSAGE_DIGEST = null;
         try
@@ -650,15 +642,15 @@ public class UUIDGeneratorTest extends TestCase
         checkUUIDArrayForUniqueness(uuid_array2);
         
         // check that both arrays are equal to one another
-        assertTrue("expected both arrays to be equal, they were not!",
-            Arrays.equals(uuid_array, uuid_array2));
+        assertTrue(Arrays.equals(uuid_array, uuid_array2), "expected both arrays to be equal, they were not!");
     }
     
     /**
      * Test of generateNameBasedUUID()
      * method, of class com.fasterxml.uuid.UUIDGenerator.
      */
-    public void testGenerateNameBasedUUIDWithDefaults()
+    @Test
+    void testGenerateNameBasedUUIDWithDefaults()
     {
         // this test will attempt to check for reasonable behavior of the
         // generateNameBasedUUID method
@@ -726,15 +718,15 @@ public class UUIDGeneratorTest extends TestCase
         checkUUIDArrayForUniqueness(uuid_array2);
 
         // check that both arrays are equal to one another
-        assertTrue("expected both arrays to be equal, they were not!",
-            Arrays.equals(uuid_array, uuid_array2));
+        assertTrue(Arrays.equals(uuid_array, uuid_array2), "expected both arrays to be equal, they were not!");
     }
 
     /**
      * Test of generateTimeBasedReorderedUUID() method,
      * of class com.fasterxml.uuid.UUIDGenerator.
      */
-    public void testGenerateTimeBasedReorderedUUID()
+    @Test
+    void testGenerateTimeBasedReorderedUUID()
     {
         // this test will attempt to check for reasonable behavior of the
         // generateTimeBasedUUID method
@@ -782,7 +774,8 @@ public class UUIDGeneratorTest extends TestCase
      * Test of generateTimeBasedReorderedUUID(EthernetAddress) method,
      * of class com.fasterxml.uuid.UUIDGenerator.
      */
-    public void testGenerateTimeBasedReorderedUUIDWithEthernetAddress()
+    @Test
+    void testGenerateTimeBasedReorderedUUIDWithEthernetAddress()
     {
         // this test will attempt to check for reasonable behavior of the
         // generateTimeBasedUUID(EthernetAddress) method
@@ -858,9 +851,7 @@ public class UUIDGeneratorTest extends TestCase
     {
         // now we'll clone the array and reverse it
         UUID uuid_sorted_array[] = (UUID[])uuidArray.clone();
-        assertEquals("Cloned array length did not match",
-                    uuidArray.length,
-                    uuid_sorted_array.length);
+        assertEquals(uuidArray.length, uuid_sorted_array.length, "Cloned array length did not match");
         
         ReverseOrderUUIDComparator rev_order_uuid_comp =
             new ReverseOrderUUIDComparator();
@@ -869,10 +860,8 @@ public class UUIDGeneratorTest extends TestCase
         // let's check that the array is actually reversed
         for (int i = 0; i < uuid_sorted_array.length; i++)
         {
-            assertTrue(
-                "Reverse order check on uuid arrays failed on element " + i,
-                uuidArray[i].equals(
-                    uuid_sorted_array[uuid_sorted_array.length - (1 + i)]));
+            assertTrue(uuidArray[i].equals(
+                    uuid_sorted_array[uuid_sorted_array.length - (1 + i)]), "Reverse order check on uuid arrays failed on element " + i);
         }
         
         // now let's sort the reversed array and check that it
@@ -880,9 +869,7 @@ public class UUIDGeneratorTest extends TestCase
         Arrays.sort(uuid_sorted_array);
         for (int i = 0; i < uuid_sorted_array.length; i++)
         {
-            assertTrue(
-                "Same order check on uuid arrays failed on element " + i,
-                uuidArray[i].equals(uuid_sorted_array[i]));
+            assertTrue(uuidArray[i].equals(uuid_sorted_array[i]), "Same order check on uuid arrays failed on element " + i);
         }        
     }
     
@@ -895,10 +882,8 @@ public class UUIDGeneratorTest extends TestCase
         HashSet<UUID> hash_set = new HashSet<UUID>();
         for (int i = 0; i < uuidArray.length; i++)
         {
-            assertTrue("Uniqueness test failed on insert into HashSet: index "+i+", value "+uuidArray[i],
-                    hash_set.add(uuidArray[i]));
-            assertFalse("Paranoia Uniqueness test failed (second insert)",
-                    hash_set.add(uuidArray[i]));
+            assertTrue(hash_set.add(uuidArray[i]), "Uniqueness test failed on insert into HashSet: index "+i+", value "+uuidArray[i]);
+            assertFalse(hash_set.add(uuidArray[i]), "Paranoia Uniqueness test failed (second insert)");
         }
     }
     
@@ -918,14 +903,10 @@ public class UUIDGeneratorTest extends TestCase
             
             // extract type from the UUID and check for correct type
             int type = (temp_uuid[UUIDUtil.BYTE_OFFSET_TYPE] & 0xFF) >> 4;
-            assertEquals("Expected type did not match",
-                        expectedType.raw(),
-                        type);            
+            assertEquals(expectedType.raw(), type, "Expected type did not match");            
             // extract variant from the UUID and check for correct variant
             int variant = (temp_uuid[UUIDUtil.BYTE_OFFSET_VARIATION] & 0xFF) >> 6;
-            assertEquals("Expected variant did not match",
-                        2,
-                        variant);            
+            assertEquals(2, variant, "Expected variant did not match");            
         }
     }
 
@@ -942,8 +923,7 @@ public class UUIDGeneratorTest extends TestCase
 
         // 21-Feb-2020, tatu: Not sure why this would be checked, as timestamps come from
         //     System.currenTimeMillis()...
-        assertTrue("Start time: " + startTime +" was after the end time: " + endTime,
-            startTime <= endTime);
+        assertTrue(startTime <= endTime, "Start time: " + startTime +" was after the end time: " + endTime);
 
         // let's check that all uuids in the array have a timestamp which lands
         // between the start and end time
@@ -971,14 +951,10 @@ public class UUIDGeneratorTest extends TestCase
             uuid_time /= MILLI_CONVERSION_FACTOR;
 
             // now check that the times are correct
-            assertTrue(
-                "Start time: " + startTime +
-                    " was not before UUID timestamp: " + uuid_time,
-                startTime  <= uuid_time);
-            assertTrue(
-                "UUID timestamp: " + uuid_time +
-                    " was not before the end time: " + endTime,
-                uuid_time <= endTime);            
+            assertTrue(startTime  <= uuid_time, "Start time: " + startTime +
+                    " was not before UUID timestamp: " + uuid_time);
+            assertTrue(uuid_time <= endTime, "UUID timestamp: " + uuid_time +
+                    " was not before the end time: " + endTime);            
         }
     }
 
@@ -997,8 +973,7 @@ public class UUIDGeneratorTest extends TestCase
 
         // 21-Feb-2020, tatu: Not sure why this would be checked, as timestamps come from
         //     System.currenTimeMillis()...
-        assertTrue("Start time: " + startTime +" was after the end time: " + endTime,
-            startTime <= endTime);
+        assertTrue(startTime <= endTime, "Start time: " + startTime +" was after the end time: " + endTime);
 
         // let's check that all uuids in the array have a timestamp which lands
         // between the start and end time
@@ -1025,14 +1000,10 @@ public class UUIDGeneratorTest extends TestCase
             uuid_time /= MILLI_CONVERSION_FACTOR;
 
             // now check that the times are correct
-            assertTrue(
-                "Start time: " + startTime +
-                    " was not before UUID timestamp: " + uuid_time,
-                startTime  <= uuid_time);
-            assertTrue(
-                "UUID timestamp: " + uuid_time +
-                    " was not before the end time: " + endTime,
-                uuid_time <= endTime);
+            assertTrue(startTime  <= uuid_time, "Start time: " + startTime +
+                    " was not before UUID timestamp: " + uuid_time);
+            assertTrue(uuid_time <= endTime, "UUID timestamp: " + uuid_time +
+                    " was not before the end time: " + endTime);
         }
     }
 
@@ -1040,7 +1011,7 @@ public class UUIDGeneratorTest extends TestCase
     private void checkUUIDArrayForCorrectCreationTimeEpoch(UUID[] uuidArray,
             long startTime, long endTime)
     {
-        assertTrue("Start time: " + startTime + " was after the end time: " + endTime, startTime <= endTime);
+        assertTrue(startTime <= endTime, "Start time: " + startTime + " was after the end time: " + endTime);
 
         // let's check that all uuids in the array have a timestamp which lands
         // between the start and end time
@@ -1049,10 +1020,8 @@ public class UUIDGeneratorTest extends TestCase
             ByteBuffer buff = ByteBuffer.wrap(temp_uuid);
             final long uuid_time = buff.getLong() >>> 16; 
             // now check that the times are correct
-            assertTrue("Start time: " + startTime + " was not before UUID timestamp: " + uuid_time,
-                       startTime <= uuid_time);
-            assertTrue("UUID: " + i + " timestamp: " + uuid_time + " was not before the end time: " + endTime,
-                       uuid_time <= endTime);
+            assertTrue(startTime <= uuid_time, "Start time: " + startTime + " was not before UUID timestamp: " + uuid_time);
+            assertTrue(uuid_time <= endTime, "UUID: " + i + " timestamp: " + uuid_time + " was not before the end time: " + endTime);
         }
     }
 
@@ -1065,9 +1034,7 @@ public class UUIDGeneratorTest extends TestCase
             System.arraycopy(UUIDUtil.asByteArray(uuidArray[i]), 10, uuid_ethernet_address, 0, 6);
             byte[] ethernet_address = ethernetAddress.asByteArray();
             
-            assertTrue(
-                "UUID ethernet address did not equal passed ethernetAddress",
-                Arrays.equals(ethernet_address, uuid_ethernet_address));
+            assertTrue(Arrays.equals(ethernet_address, uuid_ethernet_address), "UUID ethernet address did not equal passed ethernetAddress");
         }
     }
     

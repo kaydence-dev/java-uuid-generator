@@ -21,13 +21,16 @@ import java.util.Random;
 import java.util.UUID;
 
 import com.fasterxml.uuid.impl.TimeBasedEpochGenerator;
+import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
-import junit.framework.TestCase;
 
-public class UUIDComparatorTest
-    extends TestCase
+
+class UUIDComparatorTest
+   
 {
-    public void testIntComp()
+    @Test
+    void testIntComp()
     {
         assertEquals(0, UUIDComparator.compareUInts(123, 123));
         assertEquals(0, UUIDComparator.compareUInts(-9999, -9999));
@@ -47,7 +50,8 @@ public class UUIDComparatorTest
         assertTrue(UUIDComparator.compareUInts(0xFFFFFF00, 0xFFFFFF17) < 0);
     }
 
-    public void testLongComp()
+    @Test
+    void testLongComp()
     {
         assertEquals(0, UUIDComparator.compareULongs(123L, 123L));
         assertEquals(0, UUIDComparator.compareULongs(-9999L, -9999L));
@@ -75,7 +79,8 @@ public class UUIDComparatorTest
     /*
      * [Issue#13]
      */
-    public void testSorting()
+    @Test
+    void testSorting()
     {
         String[] src = new String[] {
             "7ef7c38a-bb6e-11e3-9e8f-000000000000",
@@ -107,7 +112,8 @@ public class UUIDComparatorTest
         }
     }
 
-    public void testSortingMV7() throws Exception {
+    @Test
+    void testSortingMV7() throws Exception {
         final int count = 10000000;
         Random entropy = new Random(0x666); 
         final TimeBasedEpochGenerator generator = Generators.timeBasedEpochGenerator(entropy);
@@ -120,7 +126,7 @@ public class UUIDComparatorTest
         HashSet<UUID> unique = new HashSet<UUID>(count);
         
         for (int i = 0; i < created.size(); i++) {
-            assertEquals("Error at: " + i, created.get(i), sortedUUID.get(i));
+            assertEquals(created.get(i), sortedUUID.get(i), "Error at: " + i);
             if (!unique.add(created.get(i))) {
                 System.out.println("Duplicate at: " + i);
             }
